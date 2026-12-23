@@ -14,7 +14,9 @@ test.describe("Assistant — empty state and composer", () => {
     await expect(page.getByRole("heading", { name: "Assistant" })).toBeVisible();
     await expect(page.getByText("Start a new conversation")).toBeVisible();
 
-    const composer = page.locator("#assistant-instruction");
+    // The shared Storybook composer is multiline. The legacy single-line
+    // input used the same ID, so an ID-only check accepted the wrong UI.
+    const composer = page.locator("textarea#assistant-instruction");
     await expect(composer).toBeVisible();
     await expect(composer).toBeEnabled();
 
@@ -27,6 +29,12 @@ test.describe("Assistant — empty state and composer", () => {
     // Whitespace-only input must not enable submission either.
     await composer.fill("   ");
     await expect(submitButton).toBeDisabled();
+
+    await composer.fill("Record coffee");
+    await composer.press("Shift+Enter");
+    await expect(composer).toHaveValue("Record coffee\n");
+    await expect(submitButton).toBeEnabled();
+
     await composer.fill("");
 
     expect(consoleErrors, `Unexpected console errors: ${consoleErrors.join("\n")}`).toEqual([]);

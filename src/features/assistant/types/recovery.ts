@@ -24,8 +24,8 @@ export type AssistantPendingActionKind =
 
 /**
  * Retry after an ambiguous failure is only contractually safe for actions the
- * backend accepts by id alone and treats idempotently — draft confirm/cancel
- * (idempotency key / id-only) and clarification cancel (id-only, no token).
+ * backend treats idempotently: draft confirm (same key and corrections),
+ * draft cancel (id-only) and clarification cancel (id-only, no token).
  * A plain message-send or a clarification `select` must never be
  * auto-retried: resending free text, or a stale option, could create a
  * duplicate clarification/draft chain.

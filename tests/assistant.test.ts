@@ -241,7 +241,7 @@ describe("assistant draft review route (Phase 23.2)", () => {
   it("wires Confirm/Cancel to the existing draft mutation hooks only", () => {
     expect(flowHookSource).toContain("useConfirmAssistantDraft");
     expect(flowHookSource).toContain("useCancelAssistantDraft");
-    expect(flowHookSource).toContain("confirmDraft.mutate({ draftId:");
+    expect(flowHookSource).toContain("confirmDraft.mutate(");
     expect(flowHookSource).toContain("cancelDraft.mutate(draft.draftId");
   });
 
@@ -294,9 +294,7 @@ describe("assistant draft edit-to-confirm overrides (Phase 34 — draft correcti
   it("forwards the exact override payload to the existing confirm mutation — no separate edit endpoint, no payload rebuilt along the way", () => {
     // page.tsx -> flow.confirm(draftOverrides, ...)
     expect(pageSource).toContain("flow.confirm(\n            Object.keys(draftOverrides).length > 0 ? draftOverrides : undefined,");
-    // flow.confirm -> confirmDraft.mutate({ draftId, overrides })
-    expect(flowHookSource).toContain("const confirm = (overrides: DraftConfirmOverrides | undefined");
-    expect(flowHookSource).toContain("confirmDraft.mutate({ draftId: draft.draftId, overrides }");
+    // The flow's confirmation and retry payloads are exercised in assistant-confirm-recovery.test.ts.
     // useConfirmAssistantDraft -> confirmAssistantDraft(draftId, idempotencyKey, overrides)
     expect(draftHookSource).toContain("confirmAssistantDraft(draftId, getIdempotencyKey(draftId), overrides)");
     // assistantApi -> POST body is the overrides object itself, unmodified
