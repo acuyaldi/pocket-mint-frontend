@@ -55,12 +55,25 @@ perubahan versi/isi entri yang dibutuhkan pada update dokumentasi ini. Tidak
 ada tag yang dibuat oleh update ini; pembuatan tag mengikuti `README.md` §7
 setelah PR rilis eksplisit `dev` → `main` dibuat dan disetujui terpisah.
 
+**Update 22 Juli 2026 — rilis `0.5.0`:** Anggaran bulanan per kategori
+dirilis dengan status stable. Rilis ini menambahkan pembuatan, pengeditan,
+pengarsipan, pemulihan, dan pemantauan pemakaian Anggaran serta memperketat
+proteksi rute aplikasi. Detail user-facing tetap bersumber dari
+`src/lib/changelog.ts`.
+
+**Update 15 Oktober 2026 — rilis `0.6.0` beta:** Asisten pencatatan transaksi,
+integrasi Telegram, riwayat percakapan, saran kategori, pemetaan merchant, dan
+Analytics v2 dirilis sebagai feature release beta. Baseline MVP Stable tetap
+berasal dari `0.3.0`; label beta di sini berlaku pada release `0.6.0` dan
+fitur-fitur barunya, bukan membatalkan bukti stabilitas baseline sebelumnya.
+Detail dan known issue terkini bersumber dari `src/lib/changelog.ts`.
+
 ## Status saat ini
 
 | | |
 | --- | --- |
-| **Current status** | **MVP Stable** (per 19 Juli 2026) |
-| **Current release** | `0.4.0` — "Target Tabungan, Transaksi Rutin & Pusat Notifikasi", `publishedAt` 2026-07-20 (lihat `src/lib/changelog.ts`). Rilis sebelumnya `0.3.0` "MVP Stable" (`publishedAt` 2026-07-19). `v0.3.0-rc.2` adalah label evidensi validasi RC yang mendahuluinya (`mvp-stable-rc-validation.md` §17.11), tidak dipublikasikan terpisah ke changelog publik sesuai `README.md` §1a. |
+| **Current status** | **MVP Stable baseline; current feature release beta.** Baseline stabilitas ditetapkan pada `0.3.0`; release terbaru `0.6.0` berstatus beta karena cakupan Asisten dan integrasi baru. |
+| **Current release** | `0.6.0` — "Asisten Pencatatan Transaksi", `publishedAt` 2026-10-15, status `beta` (lihat `src/lib/changelog.ts`). Rilis stable terbaru sebelumnya adalah `0.5.0` "Anggaran Bulanan per Kategori" (`publishedAt` 2026-07-22). |
 | **Validation decision** | **Promoted to MVP Stable** (19 Juli 2026) — lihat Addendum "Penutupan PM-STAB-004" di `mvp-stable-rc-validation.md`. Keputusan audit `Ready for another RC` di §17.11 mencerminkan titik waktu 18 Juli 2026, sebelum migrasi production dijalankan. |
 | **Promotion ke MVP Stable diblokir oleh** | Tidak ada lagi. `PM-STAB-004` (migration staging/production, High) **Resolved** 19 Juli 2026 — migrasi production dijalankan dan diverifikasi (lihat `known-issues.md`). `PM-STAB-003` (rotasi kredensial) **Resolved after forensic verification** 19 Juli 2026 — lihat `known-issues.md`. |
 
