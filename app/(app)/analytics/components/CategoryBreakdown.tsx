@@ -25,9 +25,10 @@ const BAR_COLORS = [
 interface Props {
   data: AnalyticsCategories;
   intlLocale: string;
+  onCategoryClick?: (categoryId: string) => void;
 }
 
-export function CategoryBreakdown({ data, intlLocale }: Props) {
+export function CategoryBreakdown({ data, intlLocale, onCategoryClick }: Props) {
   const t = useTranslations("analytics.categories");
 
   const sorted = useMemo(
@@ -128,7 +129,17 @@ export function CategoryBreakdown({ data, intlLocale }: Props) {
                   backgroundColor: BAR_COLORS[i % BAR_COLORS.length],
                 }}
               />
-              <span className="font-medium text-foreground">{c.name}</span>
+              {c.categoryId && onCategoryClick ? (
+                <button
+                  type="button"
+                  onClick={() => onCategoryClick(c.categoryId!)}
+                  className="min-h-11 rounded-md px-1 font-medium text-foreground underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                  {c.name}
+                </button>
+              ) : (
+                <span className="font-medium text-foreground">{c.name}</span>
+              )}
               {c.percentage !== null && (
                 <span className="text-muted-foreground">
                   {t("percentageOfTotal", {

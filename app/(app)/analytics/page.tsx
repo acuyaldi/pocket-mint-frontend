@@ -31,6 +31,7 @@ import { CategoryBreakdown } from "./components/CategoryBreakdown";
 import { WalletBreakdown } from "./components/WalletBreakdown";
 import { BudgetPerformance } from "./components/BudgetPerformance";
 import { TransactionDrillDown } from "./components/TransactionDrillDown";
+import { getExportAnchorFromPeriodEnd } from "./period";
 
 /** Map new period presets to the old export endpoint's period param where possible. Arrow-function to satisfy react-hooks lint. */
 const toExportPeriod = (p: AnalyticsPeriod): "month" | "quarter" | "six-months" | null => {
@@ -120,10 +121,10 @@ export default function AnalyticsPage() {
   const [isExporting, setIsExporting] = useState(false);
 
   const handleExport = async () => {
-    if (isExporting || !exportPeriod) return;
+    if (isExporting || !exportPeriod || !overview.data) return;
     setIsExporting(true);
     try {
-      const anchor = new Date().toISOString().slice(0, 7); // YYYY-MM
+      const anchor = getExportAnchorFromPeriodEnd(overview.data.periodEnd);
       await exportTransactionsCsv(exportPeriod, anchor);
     } catch {
       toast(t("exportFailed"), "error");
@@ -164,7 +165,7 @@ export default function AnalyticsPage() {
         <AnalyticsPeriodSelector state={periodState} onChange={handlePeriodChange} />
         <button
           type="button"
-          disabled={isExporting || !exportPeriod}
+          disabled={isExporting || !exportPeriod || !overview.data}
           onClick={handleExport}
           className="flex h-11 items-center gap-2 rounded-lg border border-border bg-card px-4 text-sm font-medium text-muted-foreground transition-colors hover:bg-surface-low disabled:cursor-not-allowed disabled:opacity-60"
           title={!exportPeriod ? "Export is only available for month, quarter, or 6-month periods." : undefined}
@@ -261,7 +262,13 @@ export default function AnalyticsPage() {
           </div>
           {/* ponytail: type toggle deferred — only EXPENSE for now; add INCOME toggle when categories model supports it meaningfully */}
           {categories.data ? (
-            <CategoryBreakdown data={categories.data} intlLocale={intlLocale} />
+            <CategoryBreakdown
+              data={categories.data}
+              intlLocale={intlLocale}
+              onCategoryClick={(categoryId) =>
+                setDrillDown({ type: "EXPENSE", categoryId, page: 1 })
+              }
+            />
           ) : categories.isLoading ? (
             <ChartSkeleton className="h-70" />
           ) : null}
@@ -276,7 +283,11 @@ export default function AnalyticsPage() {
             </p>
           </div>
           {wallets.data ? (
-            <WalletBreakdown data={wallets.data} intlLocale={intlLocale} />
+            <WalletBreakdown
+              data={wallets.data}
+              intlLocale={intlLocale}
+              onWalletClick={(walletId) => setDrillDown({ walletId, page: 1 })}
+            />
           ) : wallets.isLoading ? (
             <ChartSkeleton className="h-80" />
           ) : null}

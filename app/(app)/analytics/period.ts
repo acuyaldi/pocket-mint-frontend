@@ -26,6 +26,15 @@ export function getJakartaMonthKey(date: string | Date): string {
   return `${values.year}-${values.month}`;
 }
 
+/** Month containing the final instant of an API period whose end is exclusive. */
+export function getExportAnchorFromPeriodEnd(periodEnd: string): string {
+  const exclusiveEnd = new Date(periodEnd);
+  if (Number.isNaN(exclusiveEnd.getTime())) {
+    throw new Error("Invalid analytics period end");
+  }
+  return getJakartaMonthKey(new Date(exclusiveEnd.getTime() - 1));
+}
+
 function shiftMonthKey(monthKey: string, delta: number): string {
   const [year, month] = monthKey.split("-").map(Number);
   const shifted = new Date(Date.UTC(year, month - 1 + delta, 1));
