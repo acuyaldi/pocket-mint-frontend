@@ -30,6 +30,7 @@ function renderPicker(overrides: Partial<AccountPickerProps> = {}) {
     React.createElement(NextIntlClientProvider, {
       locale: "id",
       messages,
+      timeZone: "Asia/Jakarta",
       children: React.createElement(AccountPicker, {
         id: "transfer-source",
         label: "Dompet sumber",

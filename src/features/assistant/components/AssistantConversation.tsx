@@ -13,7 +13,7 @@ import { AssistantCommandForm, type AssistantCommandFormLabels } from "./Assista
 import { ClarificationCard, type ClarificationCardLabels } from "./ClarificationCard";
 import { GuidedClarificationCard, type GuidedClarificationCardLabels } from "./GuidedClarificationCard";
 import { DraftSummaryCard, type DraftSummaryCardLabels } from "./DraftSummaryCard";
-import { DraftActionBar, type DraftActionBarLabels } from "./DraftActionBar";
+import type { DraftActionBarLabels } from "./DraftActionBar";
 import { AssistantResultState } from "./AssistantResultState";
 import { AssistantRecoveryBanner, type AssistantRecoveryBannerLabels } from "./AssistantRecoveryBanner";
 import { AssistantOutcomeUnknown, type AssistantOutcomeUnknownLabels } from "./AssistantOutcomeUnknown";

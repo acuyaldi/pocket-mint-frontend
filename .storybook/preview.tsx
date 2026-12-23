@@ -4,6 +4,7 @@ import { NextIntlClientProvider } from "next-intl";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
 import "../app/globals.css";
+import messages from "../messages/id.json";
 
 /**
  * Minimal deterministic providers matching app/layout.tsx's real provider
@@ -15,7 +16,7 @@ const WithProviders: Decorator = (Story) => {
   );
 
   return (
-    <NextIntlClientProvider locale="id" messages={{}}>
+    <NextIntlClientProvider locale="id" messages={messages} timeZone="Asia/Jakarta">
       <QueryClientProvider client={queryClient}>
         <Story />
       </QueryClientProvider>

@@ -67,6 +67,9 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Reject critical production dependency advisories
+        run: npm audit --omit=dev --audit-level=critical
+
       - name: Check formatting errors in diff
         run: git diff --check
 

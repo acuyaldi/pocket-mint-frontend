@@ -1,9 +1,13 @@
 'use client'; // Wajib di baris pertama agar dibaca sebagai Client Component
 
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { useState, ReactNode } from 'react';
+import { useRouter } from 'next/navigation';
+import { useEffect, useState, ReactNode } from 'react';
+
+import { setUnauthenticatedNavigationHandler } from '@/lib/api';
 
 export default function QueryProvider({ children }: { children: ReactNode }) {
+  const router = useRouter();
   // Menggunakan useState agar QueryClient tidak terbuat ulang setiap kali layout re-render
   const [queryClient] = useState(
     () =>
@@ -17,6 +21,16 @@ export default function QueryProvider({ children }: { children: ReactNode }) {
         },
       })
   );
+
+  useEffect(() => {
+    setUnauthenticatedNavigationHandler(() => {
+      queryClient.clear();
+      router.replace('/login');
+      router.refresh();
+    });
+
+    return () => setUnauthenticatedNavigationHandler(null);
+  }, [queryClient, router]);
 
   return (
     <QueryClientProvider client={queryClient}>
