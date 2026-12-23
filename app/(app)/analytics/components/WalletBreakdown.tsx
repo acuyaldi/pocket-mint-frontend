@@ -8,9 +8,10 @@ import type { AnalyticsWallets } from "@/src/types/analytics";
 interface Props {
   data: AnalyticsWallets;
   intlLocale: string;
+  onWalletClick?: (walletId: string) => void;
 }
 
-export function WalletBreakdown({ data, intlLocale }: Props) {
+export function WalletBreakdown({ data, intlLocale, onWalletClick }: Props) {
   const t = useTranslations("analytics.wallets");
 
   const wallets = useMemo(
@@ -58,9 +59,19 @@ export function WalletBreakdown({ data, intlLocale }: Props) {
                 className="border-b border-border/50 last:border-0"
               >
                 <td className="py-3 pr-4 text-sm font-medium text-foreground">
-                  {w.name}
+                  {onWalletClick ? (
+                    <button
+                      type="button"
+                      onClick={() => onWalletClick(w.id)}
+                      className="min-h-11 rounded-md text-left underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    >
+                      {w.name}
+                    </button>
+                  ) : (
+                    w.name
+                  )}
                 </td>
-                <td className="py-3 pr-4 text-right text-sm tabular-nums text-mint">
+                <td className="py-3 pr-4 text-right text-sm tabular-nums text-mint-strong">
                   {formatCurrency(w.income, intlLocale)}
                 </td>
                 <td className="py-3 pr-4 text-right text-sm tabular-nums text-foreground">
@@ -68,7 +79,7 @@ export function WalletBreakdown({ data, intlLocale }: Props) {
                 </td>
                 <td
                   className={`py-3 text-right text-sm font-semibold tabular-nums ${
-                    isPositive ? "text-mint" : "text-coral"
+                    isPositive ? "text-mint-strong" : "text-coral-strong"
                   }`}
                 >
                   {isPositive ? "+" : ""}

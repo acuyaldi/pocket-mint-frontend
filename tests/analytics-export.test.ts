@@ -4,7 +4,10 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 
 import { filenameFromContentDisposition } from "@/src/features/transactions/hooks/useTransactions";
-import { getExportFilename } from "@/app/(app)/analytics/period";
+import {
+  getExportAnchorFromPeriodEnd,
+  getExportFilename,
+} from "@/app/(app)/analytics/period";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const hooksSource = readFileSync(
@@ -84,9 +87,13 @@ describe("exportTransactionsCsv (PM-EXPORT) — download-flow contract", () => {
 
 describe("Analytics v2 export button — click and error handling", () => {
   it("guards against parallel downloads while a request is pending or period unsupported", () => {
-    // Button is disabled when isExporting=true OR the current period has no export mapping
-    expect(analyticsSource).toContain("disabled={isExporting || !exportPeriod}");
-    expect(analyticsSource).toContain("if (isExporting || !exportPeriod) return;");
+    expect(analyticsSource).toContain("disabled={isExporting || !exportPeriod || !overview.data}");
+    expect(analyticsSource).toContain("if (isExporting || !exportPeriod || !overview.data) return;");
+  });
+
+  it("anchors export to the final reporting month returned by Analytics", () => {
+    expect(analyticsSource).toContain("getExportAnchorFromPeriodEnd(overview.data.periodEnd)");
+    expect(analyticsSource).not.toContain("new Date().toISOString().slice(0, 7)");
   });
 
   it("shows the localized toast error on failure, without a page reload", () => {
@@ -103,5 +110,15 @@ describe("Analytics v2 export button — click and error handling", () => {
     );
     expect(handleExport).toContain("finally {");
     expect(handleExport).toContain("setIsExporting(false);");
+  });
+});
+
+describe("getExportAnchorFromPeriodEnd", () => {
+  it("uses the month containing the final instant before an exclusive period end", () => {
+    expect(getExportAnchorFromPeriodEnd("2026-08-31T17:00:00.000Z")).toBe("2026-08");
+  });
+
+  it("resolves the boundary in the backend reporting timezone", () => {
+    expect(getExportAnchorFromPeriodEnd("2026-08-01T17:00:00.000Z")).toBe("2026-08");
   });
 });

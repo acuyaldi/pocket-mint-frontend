@@ -45,4 +45,11 @@ describe("Analytics v2 data sourcing", () => {
     expect(transactionsPageSource).toContain("useTransactions()");
     expect(transactionsPageSource).not.toContain("useAllTransactions()");
   });
+
+  it("connects category and wallet breakdown clicks to transaction drill-down", () => {
+    expect(analyticsSource).toContain("onCategoryClick={(categoryId)");
+    expect(analyticsSource).toContain('setDrillDown({ type: "EXPENSE", categoryId, page: 1 })');
+    expect(analyticsSource).toContain("onWalletClick={(walletId)");
+    expect(analyticsSource).toContain("setDrillDown({ walletId, page: 1 })");
+  });
 });
