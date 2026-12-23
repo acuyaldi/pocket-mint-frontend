@@ -13,6 +13,7 @@ function render(overrides: Partial<React.ComponentProps<typeof DashboardHeroCard
     React.createElement(NextIntlClientProvider, {
       locale: "id",
       messages,
+      timeZone: "Asia/Jakarta",
       children: React.createElement(DashboardHeroCard, {
         netWorth: 0,
         totalAssets: 0,

@@ -14,6 +14,7 @@ function render(props: CardProps) {
     React.createElement(NextIntlClientProvider, {
       locale: "id",
       messages,
+      timeZone: "Asia/Jakarta",
       children: React.createElement(AnalyticsSummaryCard, props),
     }),
   );

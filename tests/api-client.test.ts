@@ -6,6 +6,7 @@ vi.mock("@/lib/supabase/client", () => ({ createClient: vi.fn() }));
 import { createClient } from "@/lib/supabase/client";
 import {
   authRequestInterceptor,
+  setUnauthenticatedNavigationHandler,
   shouldRetryWithFreshToken,
   unauthorizedResponseInterceptor,
 } from "@/lib/api";
@@ -102,7 +103,11 @@ describe("shouldRetryWithFreshToken", () => {
 });
 
 describe("unauthorizedResponseInterceptor", () => {
-  beforeEach(() => vi.clearAllMocks());
+  beforeEach(() => {
+    vi.clearAllMocks();
+    vi.unstubAllGlobals();
+    setUnauthenticatedNavigationHandler(null);
+  });
 
   it("rethrows non-401 errors unchanged (preserves backend error envelope)", async () => {
     const err = new AxiosError("server error");
@@ -128,5 +133,23 @@ describe("unauthorizedResponseInterceptor", () => {
       AuthenticationRequiredError
     );
     expect(signOut).toHaveBeenCalledTimes(1);
+  });
+
+  it("uses the registered App Router boundary after invalidating a browser session", async () => {
+    const navigate = vi.fn();
+    const replace = vi.fn();
+    vi.stubGlobal("window", { location: { pathname: "/dashboard", replace } });
+    setUnauthenticatedNavigationHandler(navigate);
+    stubSupabase({ token: null });
+
+    const err = new AxiosError("unauthorized");
+    err.response = { status: 401 } as AxiosError["response"];
+    err.config = cfg();
+
+    await expect(unauthorizedResponseInterceptor(err)).rejects.toBeInstanceOf(
+      AuthenticationRequiredError
+    );
+    expect(navigate).toHaveBeenCalledTimes(1);
+    expect(replace).not.toHaveBeenCalled();
   });
 });

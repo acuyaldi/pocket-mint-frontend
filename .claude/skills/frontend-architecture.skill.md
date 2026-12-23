@@ -91,7 +91,7 @@
 - Two CI-enforced gates (`.github/workflows/ci.yml`):
   - **Storybook build** (`npm run build-storybook`) must succeed.
   - **Storybook Vitest project** (`npx vitest run --project=storybook`,
-    defined in `vitest.config.ts`) runs every story as an accessibility +
+    defined in `vitest.config.mts`) runs every story as an accessibility +
     interaction test via `@storybook/addon-vitest` and Playwright Chromium.
 - Storybook's `a11y` addon runs with `test: "error"` — an accessibility
   violation in any story **fails CI**, not just a lint warning.
@@ -114,7 +114,7 @@ Verified expectations only — this is not a WCAG-compliance claim:
 
 ## Testing
 
-- Vitest projects (`vitest.config.ts`): `unit` (Node environment,
+- Vitest projects (`vitest.config.mts`): `unit` (Node environment,
   `tests/**/*.test.ts`) and `storybook` (browser environment via
   Playwright Chromium, running story files).
 - `tests/` holds Node-environment unit/contract tests
@@ -123,8 +123,9 @@ Verified expectations only — this is not a WCAG-compliance claim:
   adding a new one.
 - Playwright is used as the Storybook Vitest project's browser provider,
   not as a separate standalone E2E suite in this repo today.
-- CI (`.github/workflows/ci.yml`) gates, in order: lint, typecheck,
-  changelog contract test, full `unit` project, production build,
+- CI (`.github/workflows/ci.yml`) gates, in order: critical production
+  dependency audit, lint, typecheck, changelog contract test, full `unit`
+  project, production build,
   Storybook build, `storybook` project, plus repo-specific scans (no
   tracked secrets, no legacy backend auth headers in source or bundle, no
   unexpected tracked-file drift after verification).

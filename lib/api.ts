@@ -78,6 +78,16 @@ export function shouldRetryWithFreshToken(input: {
 }
 
 let redirectingToLogin = false;
+let unauthenticatedNavigationHandler: (() => void) | null = null;
+
+/**
+ * Registers the App Router boundary used after an invalid session. Keeping the
+ * hook in a Client Component lets this transport-only module stay React-free.
+ */
+export function setUnauthenticatedNavigationHandler(handler: (() => void) | null): void {
+  unauthenticatedNavigationHandler = handler;
+  if (!handler) redirectingToLogin = false;
+}
 
 /** Clear invalid local auth state and route to login. Idempotent per navigation. */
 async function handleUnauthenticated(): Promise<void> {
@@ -93,7 +103,13 @@ async function handleUnauthenticated(): Promise<void> {
     !redirectingToLogin
   ) {
     redirectingToLogin = true;
-    window.location.assign("/login");
+    if (unauthenticatedNavigationHandler) {
+      unauthenticatedNavigationHandler();
+    } else {
+      // Provider-less fallback (for example, an early bootstrap failure).
+      // A hard replace is intentional here so invalid-session state is purged.
+      window.location.replace("/login");
+    }
   }
 }
 
