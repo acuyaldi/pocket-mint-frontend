@@ -167,7 +167,7 @@ export function AssistantConversation({
   }, [turns]);
 
   const hasHistory = messages.length > 0;
-  const showEmptyState = !conversationId && !hasHistory && !activeWorkflow && !isSendingMessage;
+  const showEmptyState = !conversationId && !hasHistory && !activeWorkflow && !isSendingMessage && recoveryState.kind !== "recoveryLoading";
   const endOfMessagesRef = useRef<HTMLDivElement>(null);
   const latestMessageId = messages.at(-1)?.id;
   useEffect(() => {

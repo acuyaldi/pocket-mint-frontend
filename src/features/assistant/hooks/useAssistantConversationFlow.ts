@@ -1,10 +1,11 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
 
-import { type DraftConfirmOverrides } from "@/src/features/assistant/api/assistantApi";
+import { getAssistantSession, type DraftConfirmOverrides } from "@/src/features/assistant/api/assistantApi";
+import { createClient } from "@/lib/supabase/client";
 import { useConfirmAssistantDraft, useCancelAssistantDraft } from "@/src/features/assistant/hooks/useAssistantDraft";
 import {
   useSelectAssistantClarification,
@@ -14,6 +15,7 @@ import {
 import { useAssistantSession, useAssistantRecoveryState } from "@/src/features/assistant/hooks/useAssistantSession";
 import { useAssistantReconciliation } from "@/src/features/assistant/hooks/useAssistantReconciliation";
 import { parseAssistantDraftParam, isAssistantDraft } from "@/src/features/assistant/utils/draftParam";
+import { readRememberedConversation, writeRememberedConversation } from "@/src/features/assistant/utils/conversationPreference";
 import { isClarificationRequest, isGuidedClarification } from "@/src/features/assistant/utils/clarification";
 import {
   readAssistantErrorMessage,
@@ -107,6 +109,10 @@ export function useAssistantConversationFlow() {
   const urlDraft = useMemo(() => parseAssistantDraftParam(searchParams), [searchParams]);
 
   const [conversationId, setConversationId] = useState<string | null>(urlConversationId);
+  const [hasInitialDraft] = useState(Boolean(urlDraft));
+  const [isRestoringConversation, setIsRestoringConversation] = useState(!urlConversationId && !hasInitialDraft);
+  const rememberedSelection = useRef<string | null | undefined>(urlConversationId ?? undefined);
+  const preferenceOwnerId = useRef<string | null>(null);
   // Legacy read-only `?draft=` entry point (Phase 23.2) — no conversationId
   // travels with it, so it surfaces as a draft workflow item over an empty
   // conversation rather than being merged into history. Never expanded;
@@ -124,6 +130,55 @@ export function useAssistantConversationFlow() {
   // fresh during this session already has its workflow state in memory, so
   // there's nothing to "recover". Reset on `startNewConversation`.
   const [cameFromUrl, setCameFromUrl] = useState(!!urlConversationId);
+
+  useEffect(() => {
+    let active = true;
+    async function restoreConversation() {
+      try {
+        // The session is only used to scope a browser preference. The backend
+        // still verifies ownership before a remembered conversation is shown.
+        const { data } = await createClient().auth.getSession();
+        const userId = data.session?.user.id;
+        if (!active || !userId) return;
+        preferenceOwnerId.current = userId;
+        if (rememberedSelection.current !== undefined) {
+          writeRememberedConversation(userId, rememberedSelection.current);
+          return;
+        }
+        if (hasInitialDraft) return;
+
+        const id = readRememberedConversation(userId);
+        if (!id) return;
+        const session = await queryClient.fetchQuery({
+          queryKey: assistantKeys.session(id),
+          queryFn: () => getAssistantSession(id),
+          retry: false,
+          staleTime: 0,
+        }).catch((error: unknown) => {
+          if ((error as { response?: { status?: number } } | null)?.response?.status === 404) return null;
+          // Keep the chat selected on a transient failure; its normal history
+          // error and retry affordance can recover without losing the pointer.
+          return undefined;
+        });
+        if (!active || rememberedSelection.current !== undefined) return;
+        if (session === null || (session && session.conversation.status !== "ACTIVE")) {
+          writeRememberedConversation(userId, null);
+          return;
+        }
+        rememberedSelection.current = id;
+        setConversationId(id);
+        setCameFromUrl(true);
+        router.replace(`/assistant?${CONVERSATION_ID_PARAM}=${encodeURIComponent(id)}`);
+      } catch {
+        // Preference recovery is optional, so an unavailable browser session
+        // or storage must not stop the user from starting a conversation.
+      } finally {
+        if (active) setIsRestoringConversation(false);
+      }
+    }
+    void restoreConversation();
+    return () => { active = false; };
+  }, [hasInitialDraft, queryClient, router]);
 
   // §4 reconciliation bookkeeping — set only when a mutation fails
   // ambiguously (no HTTP response reached the client).
@@ -158,6 +213,7 @@ export function useAssistantConversationFlow() {
   const recoveryStateQuery = useAssistantRecoveryState(conversationId, recoveryTriggerEnabled);
 
   const derivedRecovery: AssistantRecoveryState = useMemo(() => {
+    if (isRestoringConversation) return { kind: "recoveryLoading" };
     if (activeWorkflow !== null) return { kind: "ready" };
     if (session.isError) return { kind: "historyUnavailable" };
     if (!recoveryTriggerEnabled) return { kind: "ready" };
@@ -173,6 +229,7 @@ export function useAssistantConversationFlow() {
     }
     return { kind: "ready" };
   }, [
+    isRestoringConversation,
     activeWorkflow,
     session.isError,
     recoveryTriggerEnabled,
@@ -191,7 +248,14 @@ export function useAssistantConversationFlow() {
 
   const originalUserMessage = useMemo(() => findOriginalUserMessage(session.data), [session.data]);
 
+  function rememberConversation(id: string | null) {
+    rememberedSelection.current = id;
+    if (preferenceOwnerId.current) writeRememberedConversation(preferenceOwnerId.current, id);
+    setIsRestoringConversation(false);
+  }
+
   function persistConversationId(id: string) {
+    rememberConversation(id);
     if (id === conversationId) return;
     setConversationId(id);
     router.replace(`/assistant?${CONVERSATION_ID_PARAM}=${encodeURIComponent(id)}`);
@@ -544,6 +608,7 @@ export function useAssistantConversationFlow() {
   function switchConversation(id: string, options: { force?: boolean } = {}) {
     if (id === conversationId) return true;
     if (!canStartNewConversation && !options.force) return false;
+    rememberConversation(id);
     setConversationId(id);
     setActiveWorkflow(null);
     setLastResult(null);
@@ -566,6 +631,7 @@ export function useAssistantConversationFlow() {
 
   function startNewConversation(options: { force?: boolean } = {}) {
     if (!canStartNewConversation && !options.force) return;
+    rememberConversation(null);
     setConversationId(null);
     setActiveWorkflow(null);
     setLastResult(null);
