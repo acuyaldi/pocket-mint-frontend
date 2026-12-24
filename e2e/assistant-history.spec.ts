@@ -36,6 +36,32 @@ async function seedPendingConversation(merchant: string) {
 }
 
 test.describe("Assistant — conversation history and switching", () => {
+  test("returning from another menu restores the last chat unless New conversation was chosen", async ({ page }) => {
+    test.setTimeout(60_000);
+    const activeId = await seedResolvedConversation(`E2E Resume Chat ${Date.now()}`);
+    const chatUrl = new RegExp(`/assistant\\?conversationId=${activeId}$`);
+    const conversationMessages = page.getByRole("list", { name: "Conversation messages" });
+    await page.goto(`/assistant?conversationId=${activeId}`);
+    await expect(conversationMessages).toBeVisible();
+
+    const returnViaDashboard = async () => {
+      await page.getByRole("link", { name: "Dashboard", exact: true }).click();
+      await expect(page).toHaveURL(/\/dashboard$/);
+      await page.getByRole("link", { name: "Assistant", exact: true }).click();
+    };
+
+    await returnViaDashboard();
+    await expect(page).toHaveURL(chatUrl);
+    await expect(conversationMessages).toBeVisible();
+
+    await page.getByRole("button", { name: "New conversation", exact: true }).click();
+    await expect(page).toHaveURL(/\/assistant$/);
+    await returnViaDashboard();
+    await expect(page.getByText("Start a new conversation")).toBeVisible();
+    await expect(page).toHaveURL(/\/assistant$/);
+    await expect(conversationMessages).toHaveCount(0);
+  });
+
   test("lists conversations, marks the active one, and switches cleanly", async ({ page }) => {
     await seedResolvedConversation(`Test Noodle Shop A ${Date.now()}`);
     const secondId = await seedResolvedConversation(`Test Noodle Shop B ${Date.now()}`);
