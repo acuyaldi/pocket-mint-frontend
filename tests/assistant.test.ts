@@ -1007,8 +1007,9 @@ describe("assistant resilience/recovery — bounded recovery-state model", () =>
     }
   });
 
-  it("resolves to transientClarificationLost when neither is found", () => {
-    expect(resolveRecoveryState({}).kind).toBe("transientClarificationLost");
+  it("leaves completed conversations ready and only warns for an unresolved clarification", () => {
+    expect(resolveRecoveryState({}).kind).toBe("ready");
+    expect(resolveRecoveryState({}, { turns: [{ id: "t1", intent: "transaction.create", status: "CLARIFICATION_REQUIRED" }] }).kind).toBe("transientClarificationLost");
   });
 
   it("only draft confirm/cancel and clarification cancel are retry-safe — never a plain message send or a select", () => {
@@ -1341,6 +1342,6 @@ describe("assistant provider clarification renders as a conversational turn, not
   it("only echoes a deterministic result card when the backend actually sent renderedText", () => {
     // Guards against an empty AssistantResultState for an HTTP-200 non-tool reply
     // (e.g. `unsupported`) that carries `message` but no `renderedText`.
-    expect(flowHookSource).toContain("if (result.renderedText) setLastResult({ renderedText: result.renderedText })");
+    expect(flowHookSource).toContain("if (result.renderedText) setLastResult({ turnId: result.turnId, renderedText: result.renderedText })");
   });
 });

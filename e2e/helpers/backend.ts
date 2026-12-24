@@ -93,7 +93,7 @@ interface AssistantExecuteResult {
  */
 export async function seedAssistantDraft(
   token: string,
-  opts: { walletName: string; categoryId: string; amount?: string; merchant?: string }
+  opts: { walletName: string; categoryId: string; amount?: string; merchant?: string; description?: string }
 ): Promise<AssistantExecuteResult> {
   return api<AssistantExecuteResult>(token, "/assistant/execute", {
     method: "POST",
@@ -105,6 +105,7 @@ export async function seedAssistantDraft(
         walletReference: opts.walletName,
         categoryId: opts.categoryId,
         merchantReference: opts.merchant ?? "Test Noodle Shop",
+        description: opts.description,
         date: new Date().toISOString().slice(0, 10),
       },
     }),

@@ -90,7 +90,7 @@ export interface RecoveryContext {
   /** `session.conversation.status` — anything but ACTIVE cannot take a new message, nor confirm/cancel a draft (Phase 38.1). */
   conversationStatus?: string;
   /** The session's turns, oldest first. Only `id` and `intent` (closed backend constants) are read. */
-  turns?: readonly Pick<AssistantTurn, "id" | "intent">[];
+  turns?: readonly (Pick<AssistantTurn, "id" | "intent"> & Partial<Pick<AssistantTurn, "status">>)[];
 }
 
 const DRAFT_ACTION_INTENTS = new Set(["transaction.create.confirm", "transaction.create.cancel"]);
@@ -139,5 +139,7 @@ export function resolveRecoveryState(response: AssistantRecoveryStateResponse, c
     const condition = terminalClarificationCondition(terminal);
     if (condition) return { kind: "terminal", condition };
   }
-  return { kind: "transientClarificationLost" };
+  return context.turns?.at(-1)?.status === "CLARIFICATION_REQUIRED"
+    ? { kind: "transientClarificationLost" }
+    : { kind: "ready" };
 }

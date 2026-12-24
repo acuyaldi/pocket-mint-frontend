@@ -60,6 +60,16 @@ export const useAssistantSession = (conversationId: string | null) => {
   });
 };
 
+export const useAssistantOlderMessages = (conversationId: string | null, limit?: number) => {
+  return useInfiniteQuery({
+    queryKey: [...assistantKeys.session(conversationId ?? ""), "older", limit],
+    queryFn: ({ pageParam }) => getAssistantSession(conversationId as string, { page: pageParam, limit, order: "recent" }),
+    initialPageParam: 2,
+    getNextPageParam: (lastPage) => lastPage.messages.hasMore ? lastPage.messages.page + 1 : undefined,
+    enabled: false,
+  });
+};
+
 /**
  * Recovery-state lookup — deliberately NOT auto-fetched alongside the
  * session. Only enabled when a caller has an actual signal something might

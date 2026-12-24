@@ -340,7 +340,21 @@ export const ConfirmedResult: Story = {
     ...BASE,
     conversationId: "conv-1",
     messages: MESSAGES,
-    lastResult: { renderedText: "Draft draft-1 sudah dikonfirmasi. Transaksi txn-1 telah dibuat." },
+    lastResult: { turnId: "confirmation-result", renderedText: "Transaksi berhasil disimpan." },
+  },
+};
+
+export const PersistedReplyIsRenderedOnce: Story = {
+  args: {
+    ...BASE,
+    conversationId: "conv-1",
+    messages: MESSAGES,
+    lastResult: { turnId: MESSAGES[1].turnId, renderedText: MESSAGES[1].content },
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getAllByText(MESSAGES[1].content)).toHaveLength(1);
+    await expect(canvas.getByRole("textbox", { name: LABELS.composer.label })).toBeEnabled();
   },
 };
 

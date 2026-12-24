@@ -1,7 +1,7 @@
 "use client";
 
-import type { Dispatch, RefObject, SetStateAction } from "react";
-import { useMemo } from "react";
+import type { Dispatch, ReactNode, RefObject, SetStateAction } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { Loader2 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -64,6 +64,7 @@ export interface DraftSummaryCardEditLabels {
 interface AssistantConversationProps {
   conversationId: string | null;
   messages: AssistantMessageDto[];
+  olderMessagesControl?: ReactNode;
   /** Phase 30 — used only to attribute each message's channel; never rendered as its own timeline item. */
   turns?: AssistantTurnDto[];
   isLoadingHistory: boolean;
@@ -115,6 +116,7 @@ interface AssistantConversationProps {
 export function AssistantConversation({
   conversationId,
   messages,
+  olderMessagesControl,
   turns,
   isLoadingHistory,
   historyErrorMessage,
@@ -166,6 +168,11 @@ export function AssistantConversation({
 
   const hasHistory = messages.length > 0;
   const showEmptyState = !conversationId && !hasHistory && !activeWorkflow && !isSendingMessage;
+  const endOfMessagesRef = useRef<HTMLDivElement>(null);
+  const latestMessageId = messages.at(-1)?.id;
+  useEffect(() => {
+    if (latestMessageId) endOfMessagesRef.current?.scrollIntoView?.({ block: "nearest" });
+  }, [latestMessageId]);
 
   const composerDisabledReason = activeWorkflow
     ? activeWorkflow.kind === "clarification" || activeWorkflow.kind === "guidedClarification"
@@ -191,6 +198,7 @@ export function AssistantConversation({
           (e.g. after invalidation) must not re-announce every message. */}
       <div className="flex flex-1 flex-col gap-5 overflow-y-auto pb-5">
         <div className={showEmptyState ? "flex flex-1 items-center justify-center py-8" : "space-y-5"}>
+          {olderMessagesControl}
           {conversationId ? (
             <AssistantMessageList
               messages={messages}
@@ -203,6 +211,7 @@ export function AssistantConversation({
               listLabel={labels.listLabel}
               turnChannelById={turnChannelById}
               turnDeliveryStatusById={turnDeliveryStatusById}
+              turns={turns}
             />
           ) : null}
 
@@ -387,7 +396,7 @@ export function AssistantConversation({
             </>
           ) : null}
 
-          {lastResult && !activeWorkflow ? (
+          {lastResult && !activeWorkflow && !messages.some((message) => message.role === "ASSISTANT" && message.turnId === lastResult.turnId) ? (
             <AssistantResultState
               renderedText={lastResult.renderedText}
               actionLabel={labels.continueLabel}
@@ -395,6 +404,7 @@ export function AssistantConversation({
               headingRef={workflowHeadingRef}
             />
           ) : null}
+          <div ref={endOfMessagesRef} />
         </div>
       </div>
 

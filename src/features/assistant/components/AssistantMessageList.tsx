@@ -1,6 +1,6 @@
 import { Loader2, TriangleAlert } from "lucide-react";
 import { AssistantMessage, type AssistantMessageLabels } from "./AssistantMessage";
-import type { AssistantChannel, AssistantDeliveryStatus, AssistantMessage as AssistantMessageDto } from "@/src/types/assistant";
+import type { AssistantChannel, AssistantDeliveryStatus, AssistantMessage as AssistantMessageDto, AssistantTurn } from "@/src/types/assistant";
 
 interface AssistantMessageListProps {
   /** Persisted messages only, backend order preserved (ascending `createdAt`). */
@@ -17,6 +17,7 @@ interface AssistantMessageListProps {
   turnChannelById?: Record<string, AssistantChannel>;
   /** Turn id -> channel delivery status (Phase 31), same denormalization-avoidance reasoning as `turnChannelById`. */
   turnDeliveryStatusById?: Record<string, AssistantDeliveryStatus>;
+  turns?: AssistantTurn[];
 }
 
 /**
@@ -36,6 +37,7 @@ export function AssistantMessageList({
   listLabel,
   turnChannelById,
   turnDeliveryStatusById,
+  turns,
 }: AssistantMessageListProps) {
   if (isLoading) {
     return (
@@ -62,17 +64,27 @@ export function AssistantMessageList({
 
   if (messages.length === 0) return null;
 
+  const receiptTurnIds = new Set(turns?.filter((turn) => turn.intent === "transaction.create.confirm" && turn.status === "SUCCEEDED").map((turn) => turn.id));
+  const assistantReplyTurnIds = new Set(messages.filter((message) => message.role === "ASSISTANT").map((message) => message.turnId));
+
   return (
     <ul aria-label={listLabel} className="flex flex-col gap-4">
-      {messages.map((message) => (
-        <AssistantMessage
-          key={message.id}
-          message={message}
-          labels={messageLabels}
-          channel={turnChannelById?.[message.turnId]}
-          deliveryStatus={turnDeliveryStatusById?.[message.turnId]}
-        />
-      ))}
+      {messages.map((message) => {
+        const confirmed = receiptTurnIds.has(message.turnId);
+        const legacyConfirmation = confirmed && message.role === "USER" && message.source === "CANONICAL_FALLBACK";
+        if (legacyConfirmation && assistantReplyTurnIds.has(message.turnId)) return null;
+
+        return (
+          <AssistantMessage
+            key={message.id}
+            message={legacyConfirmation ? { role: "ASSISTANT", content: messageLabels.transactionSaved ?? "Transaction saved." } : message}
+            labels={messageLabels}
+            channel={turnChannelById?.[message.turnId]}
+            deliveryStatus={turnDeliveryStatusById?.[message.turnId]}
+            isTransactionReceipt={confirmed && (legacyConfirmation || message.role === "ASSISTANT")}
+          />
+        );
+      })}
     </ul>
   );
 }

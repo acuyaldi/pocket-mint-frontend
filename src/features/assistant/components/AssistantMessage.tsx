@@ -1,4 +1,5 @@
 import { Loader2, Send, TriangleAlert } from "lucide-react";
+import Link from "next/link";
 import { cn } from "@/lib/utils";
 import type { AssistantChannel, AssistantDeliveryStatus, AssistantMessage as AssistantMessageDto } from "@/src/types/assistant";
 
@@ -12,6 +13,8 @@ export interface AssistantMessageLabels {
   deliveryDelivering?: string;
   deliverySent?: string;
   deliveryFailed?: string;
+  transactionSaved?: string;
+  openTransactions?: string;
 }
 
 interface AssistantMessageProps {
@@ -21,6 +24,7 @@ interface AssistantMessageProps {
   channel?: AssistantChannel;
   /** The turn's channel delivery status (Phase 31) — only ever shown for an ASSISTANT-role message on a TELEGRAM turn. */
   deliveryStatus?: AssistantDeliveryStatus;
+  isTransactionReceipt?: boolean;
 }
 
 /** `PENDING`/`PROCESSING` both read as still-in-progress; `NOT_APPLICABLE`, `UNKNOWN` (Phase 32 — retention-purged history, never shown as failure), and an absent status all fall through to `default` and render nothing. */
@@ -48,7 +52,7 @@ function deliveryStateOf(
  * markdown or HTML, so it is rendered as-is with line breaks preserved via
  * `whitespace-pre-line` — never raw HTML injection.
  */
-export function AssistantMessage({ message, labels, channel, deliveryStatus }: AssistantMessageProps) {
+export function AssistantMessage({ message, labels, channel, deliveryStatus, isTransactionReceipt }: AssistantMessageProps) {
   const isUser = message.role === "USER";
   // Delivery state is about the outbound reply reaching Telegram — only ever shown on the ASSISTANT side, never on the user's own echoed message.
   const delivery = message.role === "ASSISTANT" && channel === "TELEGRAM" ? deliveryStateOf(deliveryStatus, labels) : null;
@@ -72,12 +76,17 @@ export function AssistantMessage({ message, labels, channel, deliveryStatus }: A
       </span>
       <p
         className={cn(
-          "max-w-[min(42rem,85%)] whitespace-pre-line rounded-xl px-4 py-2.5 text-sm",
+          "max-w-[min(42rem,85%)] whitespace-pre-line break-words rounded-xl px-4 py-2.5 text-sm",
           isUser ? "bg-slate text-primary-foreground" : "border border-border/70 bg-card text-foreground"
         )}
       >
         {message.content}
       </p>
+      {isTransactionReceipt && labels.openTransactions ? (
+        <Link href="/transactions" className="inline-flex min-h-11 items-center rounded px-2 text-sm font-medium text-primary underline underline-offset-4 focus-visible:ring-2 focus-visible:ring-ring">
+          {labels.openTransactions}
+        </Link>
+      ) : null}
     </li>
   );
 }

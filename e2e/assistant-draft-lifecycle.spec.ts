@@ -21,7 +21,7 @@ async function seedDraft(merchant: string) {
   const token = await getTestAccessToken();
   const wallet = await ensureTestWallet(token);
   const category = await getExpenseCategory(token);
-  const result = await seedAssistantDraft(token, { walletName: wallet.name, categoryId: category.id, merchant });
+  const result = await seedAssistantDraft(token, { walletName: wallet.name, categoryId: category.id, merchant, description: merchant });
   if (result.status !== "success") {
     throw new Error(`Expected a draft, got clarification_required — pick a less ambiguous wallet/category fixture.`);
   }
@@ -30,6 +30,7 @@ async function seedDraft(merchant: string) {
 
 test.describe("Assistant — draft review, confirm, cancel", () => {
   test("displays backend-provided draft values and confirms it", async ({ page }) => {
+    test.setTimeout(60_000);
     const merchant = `Test Noodle Shop ${Date.now()}`;
     const { conversationId } = await seedDraft(merchant);
 
@@ -43,7 +44,7 @@ test.describe("Assistant — draft review, confirm, cancel", () => {
     const composer = page.locator("#assistant-instruction");
     await expect(composer).toBeDisabled();
 
-    const confirmButton = page.getByRole("button", { name: "Confirm", exact: true });
+    const confirmButton = page.getByRole("button", { name: "Save Transaction", exact: true });
     const cancelButton = page.getByRole("button", { name: "Cancel", exact: true });
 
     await confirmButton.click();
@@ -54,13 +55,24 @@ test.describe("Assistant — draft review, confirm, cancel", () => {
     await expect(draftCard).not.toBeVisible({ timeout: 15_000 });
     await expect(cancelButton).not.toBeVisible();
     await expect(composer).toBeEnabled();
+    await expect(page).toHaveURL(new RegExp(`conversationId=${conversationId}`));
+    const receipt = page.getByText(/Transaksi tersimpan · Rp20\.000/);
+    await expect(receipt).toHaveCount(1);
+    await expect(receipt).toContainText(merchant);
+    await expect(page.getByRole("link", { name: "Open Transactions" })).toBeVisible();
+
+    await page.reload();
+    await expect(receipt).toHaveCount(1);
+    await expect(composer).toBeEnabled();
+    await composer.fill("Another instruction in the same chat");
+    await expect(page.getByRole("button", { name: "Send", exact: true })).toBeEnabled();
 
     // Regression: confirming used to leave the Transactions/Dashboard query
     // caches stale, so the transaction existed in the DB but never appeared
     // here without a manual reload (see useAssistantDraft.ts onSuccess).
-    await page.goto("/transactions");
+    await page.getByRole("link", { name: "Open Transactions" }).click();
     await page.getByPlaceholder("Search transactions...").fill(merchant);
-    await expect(page.getByText(merchant)).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByText(merchant, { exact: true })).toHaveCount(1, { timeout: 15_000 });
   });
 
   test("cancels a draft without creating a transaction", async ({ page }) => {

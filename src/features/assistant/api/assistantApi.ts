@@ -60,7 +60,7 @@ export function listAssistantConversations(
 
 export function getAssistantSession(
   conversationId: string,
-  params: { page?: number; limit?: number } = {}
+  params: { page?: number; limit?: number; order?: "recent" } = { order: "recent" }
 ): Promise<AssistantSession> {
   return api
     .get<{ success: boolean; data: AssistantSession }>(`/assistant/conversations/${conversationId}`, { params })

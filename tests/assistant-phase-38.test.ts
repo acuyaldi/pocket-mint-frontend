@@ -112,9 +112,9 @@ describe("Phase 38 — recovery-state after refresh", () => {
 
   it("a terminal clarification is history once the conversation moved on — not reported as the current state", () => {
     expect(resolveRecoveryState(terminal("CANCELLED"), { conversationStatus: "ACTIVE", turns: [{ id: "t1", intent: "transaction.create" }] }).kind).toBe(
-      "transientClarificationLost"
+      "ready"
     );
-    expect(resolveRecoveryState(terminal("CONSUMED"), { turns: [{ id: "t1", intent: "clarification.select" }] }).kind).toBe("transientClarificationLost");
+    expect(resolveRecoveryState(terminal("CONSUMED"), { turns: [{ id: "t1", intent: "clarification.select" }] }).kind).toBe("ready");
   });
 });
 
@@ -133,8 +133,8 @@ describe("Phase 38.1 — effective terminal states after refresh, without a 409 
   });
 
   it("a terminal draft is history once a later, unrelated turn exists, or when its turn isn't loaded", () => {
-    expect(resolveRecoveryState(draft("EXPIRED"), { turns: turns("transaction.create", "analytics.monthly_summary") }).kind).toBe("transientClarificationLost");
-    expect(resolveRecoveryState(draft("EXPIRED"), { turns: [{ id: "other", intent: "transaction.create" }] }).kind).toBe("transientClarificationLost");
+    expect(resolveRecoveryState(draft("EXPIRED"), { turns: turns("transaction.create", "analytics.monthly_summary") }).kind).toBe("ready");
+    expect(resolveRecoveryState(draft("EXPIRED"), { turns: [{ id: "other", intent: "transaction.create" }] }).kind).toBe("ready");
   });
 
   it("an untouched past-TTL clarification is linked by originatingTurnId and shown as expired", () => {
@@ -149,7 +149,7 @@ describe("Phase 38.1 — effective terminal states after refresh, without a 409 
       kind: "terminal",
       condition: { kind: "expired" },
     });
-    expect(resolveRecoveryState(response, { turns: turns("transaction.create", "transaction.create") }).kind).toBe("transientClarificationLost");
+    expect(resolveRecoveryState(response, { turns: turns("transaction.create", "transaction.create") }).kind).toBe("ready");
   });
 
   it("a pending draft or clarification in an archived conversation is not actionable (confirm would be refused)", () => {
