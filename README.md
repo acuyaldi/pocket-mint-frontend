@@ -8,9 +8,7 @@ Next.js 16 (App Router) + React 19 + TypeScript. Backend and architecture: [pock
 
 ## Status
 
-- Personal project, **beta**. `main` holds 0.6.0. `dev` holds the next release (0.7.0), which has not been cut.
-- **No production deployment is running right now** (see the backend's [CONTINUE notes](https://github.com/acuyaldi/pocket-mint-backend/blob/dev/docs/CONTINUE.md)).
-- Last verified on `dev` (2026-10-21): typecheck, lint (0 errors), 834/834 unit tests and build all pass.
+- Personal project, **beta**. `dev` is the integration branch and `main` is the production release branch. See [release status](docs/releases/release-status.md) for the latest recorded status and the CI badge for current verification.
 
 ## Screenshots
 
@@ -105,7 +103,6 @@ Semantic color, type and radius tokens live in [app/globals.css](app/globals.css
 - Resending a message only works when the original message is on the loaded history page.
 - After a conversation is archived and restored, a Telegram Confirm button cannot be pressed again, so the user has to confirm on the web.
 - The Assistant menu is always visible. There is no per-user flag; the backend controls availability globally.
-- One lint warning remains: an unused `DraftActionBar` import in `AssistantConversation.tsx`.
 
 ## More docs
 
