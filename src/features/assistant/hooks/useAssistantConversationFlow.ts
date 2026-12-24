@@ -448,8 +448,18 @@ export function useAssistantConversationFlow() {
     const draft =
       activeWorkflow?.kind === "draft" ? activeWorkflow.draft : recoveryState.kind === "draftRecovered" ? recoveryState.draft : null;
     if (!draft) return;
+    submitDraftConfirmation({ draftId: draft.draftId, overrides }, tErrors, onSuccess, onError);
+  };
+
+  function submitDraftConfirmation(
+    attempt: NonNullable<typeof confirmDraft.variables>,
+    tErrors: (key: string) => string,
+    onSuccess: () => void,
+    onError: (message: string) => void,
+  ) {
+    if (confirmDraft.isPending) return;
     setOutcomeUnknownAction(null);
-    confirmDraft.mutate({ draftId: draft.draftId, overrides }, {
+    confirmDraft.mutate(attempt, {
       onSuccess: () => {
         // Transaction committed — reset to empty state. No chat bubble, no lastResult echo.
         setActiveWorkflow(null);
@@ -464,9 +474,9 @@ export function useAssistantConversationFlow() {
         router.replace("/assistant");
         onSuccess();
       },
-      onError: (error) => handleMutationError(error, "confirmDraft", { draftId: draft.draftId }, tErrors, onError),
+      onError: (error) => handleMutationError(error, "confirmDraft", { draftId: attempt.draftId }, tErrors, onError),
     });
-  };
+  }
 
   const cancelActiveDraft = (tErrors: (key: string) => string, onSuccess: () => void, onError: (message: string) => void) => {
     const draft =
@@ -504,7 +514,13 @@ export function useAssistantConversationFlow() {
   /** Only offered when `isAssistantActionRetrySafe(outcomeUnknownAction)` is true (draft confirm/cancel, clarification cancel). */
   const retryOutcomeAction = (tErrors: (key: string) => string, onSuccess: () => void, onError: (message: string) => void) => {
     if (!outcomeUnknownAction || !isAssistantActionRetrySafe(outcomeUnknownAction)) return;
-    if (outcomeUnknownAction === "confirmDraft") confirm(undefined, tErrors, onSuccess, onError);
+    if (outcomeUnknownAction === "confirmDraft") {
+      // Replay the submitted corrections even when the recovery UI hides the draft.
+      const attempt = confirmDraft.variables;
+      if (attempt && attempt.draftId === outcomeSnapshot?.draftId) {
+        submitDraftConfirmation(attempt, tErrors, onSuccess, onError);
+      }
+    }
     else if (outcomeUnknownAction === "cancelDraft") cancelActiveDraft(tErrors, onSuccess, onError);
     else if (outcomeUnknownAction === "cancelClarification") cancelActiveClarification(tErrors, onSuccess, onError);
   };
