@@ -1077,6 +1077,7 @@
       "pendingResponse": "Waiting for the assistant's response...",
       "transientUnavailable": "The pending clarification for this conversation couldn't be restored after reloading. You can continue by sending a new instruction.",
       "newConversation": "New conversation",
+      "loadOlderMessages": "Load older messages",
       "resetBlocked": "Resolve the current clarification or draft before starting a new conversation.",
       "composerDisabledClarification": "Answer the clarification above before sending a new instruction.",
       "composerDisabledDraft": "Confirm or cancel the draft above before sending a new instruction."
@@ -1159,6 +1160,7 @@
       "cancel": "Cancel",
       "cancelling": "Cancelling",
       "confirmSuccess": "Transaction saved.",
+      "openTransactions": "Open Transactions",
       "cancelSuccess": "Draft cancelled.",
       "edit": "Edit",
       "saveChanges": "Save Changes",

@@ -1077,6 +1077,7 @@
       "pendingResponse": "Menunggu balasan asisten...",
       "transientUnavailable": "Klarifikasi yang tertunda pada percakapan ini tidak dapat dipulihkan setelah dimuat ulang. Anda dapat melanjutkan dengan mengirim instruksi baru.",
       "newConversation": "Percakapan baru",
+      "loadOlderMessages": "Muat pesan sebelumnya",
       "resetBlocked": "Selesaikan klarifikasi atau draf yang sedang berlangsung sebelum memulai percakapan baru.",
       "composerDisabledClarification": "Jawab klarifikasi di atas sebelum mengirim instruksi baru.",
       "composerDisabledDraft": "Konfirmasi atau batalkan draf di atas sebelum mengirim instruksi baru."
@@ -1159,6 +1160,7 @@
       "cancel": "Batalkan",
       "cancelling": "Membatalkan",
       "confirmSuccess": "Transaksi berhasil disimpan.",
+      "openTransactions": "Buka Transaksi",
       "cancelSuccess": "Draf dibatalkan.",
       "edit": "Edit",
       "saveChanges": "Simpan Perubahan",

@@ -55,12 +55,9 @@ export type AssistantActiveWorkflow =
  * The same content lands in persisted conversation history once the
  * `useAssistantSession` query refetches (every mutation here invalidates
  * it) — this is just a same-turn UI echo, not a second source of truth.
- * ponytail: no de-dupe against the refetched history by turnId, so the
- * echo and the persisted message can both be visible for one refetch
- * cycle. Upgrade path: key the echo by turnId and drop it once that turnId
- * appears in `session.messages`, if the brief duplication proves confusing.
+ * The echo is hidden once the persisted Assistant reply for that turn arrives.
  */
-export type AssistantLastResult = { renderedText: string } | null;
+export type AssistantLastResult = { turnId: string; renderedText: string } | null;
 
 const CONVERSATION_ID_PARAM = "conversationId";
 
@@ -234,7 +231,7 @@ export function useAssistantConversationFlow() {
     // one. A non-tool result without it (e.g. an HTTP-200 `unsupported` reply that
     // carries `message` but no `renderedText`) still lands in the persisted
     // timeline — there is nothing to echo, and an empty result card must never appear.
-    if (result.renderedText) setLastResult({ renderedText: result.renderedText });
+    if (result.renderedText) setLastResult({ turnId: result.turnId, renderedText: result.renderedText });
     return;
   }
 
@@ -460,18 +457,16 @@ export function useAssistantConversationFlow() {
     if (confirmDraft.isPending) return;
     setOutcomeUnknownAction(null);
     confirmDraft.mutate(attempt, {
-      onSuccess: () => {
-        // Transaction committed — reset to empty state. No chat bubble, no lastResult echo.
+      onSuccess: (result) => {
+        persistConversationId(result.conversationId);
         setActiveWorkflow(null);
         setLastResult(null);
-        setConversationId(null);
         setInstructionText("");
         setFormError(null);
         setPendingOptionToken(null);
         setOutcomeUnknownAction(null);
         setOutcomeSnapshot(null);
         setCameFromUrl(false);
-        router.replace("/assistant");
         onSuccess();
       },
       onError: (error) => handleMutationError(error, "confirmDraft", { draftId: attempt.draftId }, tErrors, onError),
@@ -484,11 +479,13 @@ export function useAssistantConversationFlow() {
     if (!draft) return;
     setOutcomeUnknownAction(null);
     cancelDraft.mutate(draft.draftId, {
-      onSuccess: () => {
+      onSuccess: (result) => {
         confirmDraft.clearIdempotencyKey(draft.draftId);
+        persistConversationId(result.conversationId);
         setActiveWorkflow(null);
         setLastResult(null);
-        startNewConversation();
+        setOutcomeSnapshot(null);
+        setCameFromUrl(false);
         onSuccess();
       },
       onError: (error) => handleMutationError(error, "cancelDraft", { draftId: draft.draftId }, tErrors, onError),

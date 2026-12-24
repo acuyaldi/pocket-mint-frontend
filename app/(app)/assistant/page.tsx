@@ -11,6 +11,7 @@ import { INTL_LOCALE } from "@/i18n/config";
 import type { DraftConfirmOverrides } from "@/src/features/assistant/api/assistantApi";
 import { buildDraftEditOverrides } from "@/src/features/assistant/utils/draftEdit";
 import { useAssistantConversationFlow } from "@/src/features/assistant/hooks/useAssistantConversationFlow";
+import { useAssistantOlderMessages } from "@/src/features/assistant/hooks/useAssistantSession";
 import { readAssistantErrorMessage } from "@/src/features/assistant/utils/errors";
 import { AssistantConversation, type AssistantConversationLabels } from "@/src/features/assistant/components/AssistantConversation";
 import { AssistantConversationHistory } from "@/src/features/assistant/components/AssistantConversationHistory";
@@ -36,7 +37,6 @@ export default function AssistantPage() {
   const tConversation = useTranslations("assistant.conversation");
   const tCommand = useTranslations("assistant.command");
   const tClarification = useTranslations("assistant.clarification");
-  const tCompletion = useTranslations("assistant.completion");
   const tErrors = useTranslations("assistant.errors");
   const tDraft = useTranslations("assistant.draftReview");
   const tRecovery = useTranslations("assistant.recovery");
@@ -79,7 +79,13 @@ export default function AssistantPage() {
     workflowHeadingRef.current?.focus();
   }, [focusKey]);
 
-  const messages = flow.session.data?.messages.items ?? [];
+  const latestMessages = flow.session.data?.messages;
+  const olderMessages = useAssistantOlderMessages(flow.conversationId, latestMessages?.limit);
+  const messages = Array.from(new Map([
+    ...(olderMessages.data?.pages ?? []).slice().reverse().flatMap((page) => page.messages.items),
+    ...(latestMessages?.items ?? []),
+  ].map((message) => [message.id, message] as const)).values());
+  const canLoadOlderMessages = latestMessages?.hasMore && (olderMessages.data ? olderMessages.hasNextPage : true);
 
   const statusValues: Record<AssistantFinancialDraftStatus, string> = {
     PENDING_CONFIRMATION: tDraft("status.PENDING_CONFIRMATION"),
@@ -114,13 +120,15 @@ export default function AssistantPage() {
       deliveryDelivering: tConversation("deliveryDelivering"),
       deliverySent: tConversation("deliverySent"),
       deliveryFailed: tConversation("deliveryFailed"),
+      transactionSaved: tDraft("confirmSuccess"),
+      openTransactions: tDraft("openTransactions"),
     },
     emptyTitle: tConversation("emptyTitle"),
     emptyDescription: tConversation("emptyDescription"),
     examplesLabel: tConversation("examplesLabel"),
     examples: [tConversation("example1"), tConversation("example2")],
     pendingResponse: tConversation("pendingResponse"),
-    continueLabel: tCompletion("newInstruction"),
+    continueLabel: tConversation("newConversation"),
     composer: {
       label: tCommand("label"),
       placeholder: tCommand("placeholder"),
@@ -262,6 +270,14 @@ export default function AssistantPage() {
       <AssistantConversation
         conversationId={flow.conversationId}
         messages={messages}
+        olderMessagesControl={canLoadOlderMessages ? (
+          <div className="flex flex-col items-start gap-2">
+            <Button type="button" variant="outline" size="touch" disabled={olderMessages.isFetching} onClick={() => void olderMessages.fetchNextPage()}>
+              {olderMessages.isFetching ? tConversation("historyLoading") : tConversation("loadOlderMessages")}
+            </Button>
+            {olderMessages.isError ? <p role="alert" className="text-sm text-coral-strong">{tErrors("generic")}</p> : null}
+          </div>
+        ) : undefined}
         turns={flow.session.data?.turns}
         isLoadingHistory={flow.session.isLoading}
         historyErrorMessage={flow.session.isError ? readAssistantErrorMessage(flow.session.error, tErrors) : null}
