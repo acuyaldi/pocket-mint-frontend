@@ -1054,6 +1054,20 @@
     }
   },
   "assistant": {
+    "chatSearch": {
+      "title": "Cari di chat ini",
+      "description": "Cari pesan yang tersimpan berdasarkan nominal, dompet, atau catatan.",
+      "keyword": "Kata kunci",
+      "submit": "Cari",
+      "loading": "Mencari pesan…",
+      "error": "Pesan gagal dicari.",
+      "retry": "Coba lagi",
+      "empty": "Tidak ada pesan yang cocok.",
+      "results": "Hasil pencarian pesan",
+      "more": "Muat hasil lainnya",
+      "user": "Anda",
+      "assistant": "Asisten"
+    },
     "pageTitle": "Asisten",
     "pageDescription": "Asisten percakapan untuk keuangan Anda.",
     "underDevelopment": "Asisten sedang dalam pengembangan.",

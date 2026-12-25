@@ -15,6 +15,7 @@ import { useAssistantOlderMessages } from "@/src/features/assistant/hooks/useAss
 import { readAssistantErrorMessage } from "@/src/features/assistant/utils/errors";
 import { AssistantConversation, type AssistantConversationLabels } from "@/src/features/assistant/components/AssistantConversation";
 import { AssistantConversationHistory } from "@/src/features/assistant/components/AssistantConversationHistory";
+import { AssistantChatSearch } from "@/src/features/assistant/components/AssistantChatSearch";
 import type { TransferWalletLabels } from "@/src/features/assistant/components/ClarificationCard";
 import type { AssistantFinancialDraftStatus } from "@/src/types/assistant";
 
@@ -257,6 +258,7 @@ export default function AssistantPage() {
             <Plus data-icon="inline-start" aria-hidden="true" />
             {tConversation("newConversation")}
           </Button>
+          {flow.conversationId ? <AssistantChatSearch key={flow.conversationId} conversationId={flow.conversationId} /> : null}
           <AssistantConversationHistory
             conversationId={flow.conversationId}
             canStartNewConversation={flow.canStartNewConversation}

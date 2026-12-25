@@ -67,6 +67,11 @@ export function getAssistantSession(
     .then((res) => res.data.data);
 }
 
+export function searchAssistantMessages(conversationId: string, q: string, page: number): Promise<AssistantSession> {
+  return api.post<{ data: AssistantSession }>(`/assistant/conversations/${conversationId}/search`, { q }, { params: { page } })
+    .then((res) => res.data.data);
+}
+
 /**
  * Read-only recovery lookup — rediscovers an unresolved clarification/draft
  * after a refresh/direct-nav, or reconciles an ambiguous mutation failure.
