@@ -93,12 +93,13 @@ interface AssistantExecuteResult {
  */
 export async function seedAssistantDraft(
   token: string,
-  opts: { walletName: string; categoryId: string; amount?: string; merchant?: string; description?: string }
+  opts: { walletName: string; categoryId: string; amount?: string; merchant?: string; description?: string; conversationId?: string }
 ): Promise<AssistantExecuteResult> {
   return api<AssistantExecuteResult>(token, "/assistant/execute", {
     method: "POST",
     body: JSON.stringify({
       intent: "transaction.create",
+      conversationId: opts.conversationId,
       arguments: {
         type: "EXPENSE",
         amount: opts.amount ?? "20000",

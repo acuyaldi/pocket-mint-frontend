@@ -1054,6 +1054,20 @@
     }
   },
   "assistant": {
+    "chatSearch": {
+      "title": "Search this chat",
+      "description": "Find saved messages by amount, wallet, or note.",
+      "keyword": "Keyword",
+      "submit": "Search",
+      "loading": "Searching messages…",
+      "error": "Could not search messages.",
+      "retry": "Try again",
+      "empty": "No matching messages.",
+      "results": "Matching messages",
+      "more": "Load more results",
+      "user": "You",
+      "assistant": "Assistant"
+    },
     "pageTitle": "Assistant",
     "pageDescription": "A conversational assistant for your finances.",
     "underDevelopment": "Assistant is under development.",
